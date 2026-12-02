@@ -90,10 +90,12 @@ main{padding-top:40px}
 nav button:nth-child(7)[aria-selected="true"]{border-color:var(--orange)}
 header.top::after{background:var(--bunting) repeat-x}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="cloud-sync.js"></script>
 </head>
 <body>
 <header class="top">
-  <div class="head"><div><h1 id="hTitle"></h1><div class="meta" id="hMeta"></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right"><span class="pill" id="hStatus"></span><span id="hUser"></span></div></div>
+  <div class="head"><div><h1 id="hTitle"></h1><div class="meta" id="hMeta"></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="pill" id="syncBadge" onclick="window.rrCloudSync&&window.rrCloudSync.pull(false)" style="cursor:pointer;font-size:11px;padding:3px 10px" title="Click to sync with Cloud">🔄 Connecting...</span><span class="pill" id="hStatus"></span></div><span id="hUser"></span></div></div>
   <nav role="tablist" id="nav"></nav>
 </header>
 <main id="view"></main>
@@ -105,7 +107,7 @@ const KEY='regraffle_v1';
 const fresh=()=>({event:{type:'Christmas Party',other:'',theme:'',date:'',time:'',teams:['Team A','Team B']},status:'registration',regs:[],pre:[],sets:[],wins:[]});
 let S=fresh(),tab='reg',editSet=null,last=null,busy=false;
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.rrCloudSync)window.rrCloudSync.push();};
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -251,7 +253,7 @@ function vEvent(){
   <p><button class="btn">Save event details</button></p></form></section>`;
 }
 const VIEWS={reg:vReg,pre:vPre,set:vSet,draw:vDraw,status:vStatus,event:vEvent,acct:vAcct,login:vLogin,mypw:vMyPw};
-function render(){const al=allowed();if(signedOut()){if(tab!=='reg'&&tab!=='login')tab='login'}else{const ok=tab==='mypw'?!!meAcc():al.includes(tab);if(!ok)tab=al[0]||'reg'}head();$('#view').innerHTML=VIEWS[tab]()+(DL&&!signedOut()&&tab!=='mypw'?'<div style="text-align:center;margin-top:8px"><button class="btn alt" data-act="dl">Download this tab (CSV)</button></div>':'');if(tab==='draw')drawWheel()}
+function render(){const al=allowed();if(signedOut()){if(tab!=='reg'&&tab!=='login')tab='login'}else{const ok=tab==='mypw'?!!meAcc():al.includes(tab);if(!ok)tab=al[0]||'reg'}head();$('#view').innerHTML=VIEWS[tab]()+(!signedOut()&&tab!=='mypw'?'<div style="text-align:center;margin-top:8px"><button class="btn alt" data-act="dl">Download this tab (CSV)</button></div>':'');if(tab==='draw')drawWheel()}
 function msg(t){const m=$('#msg');if(m)m.textContent=t}
 
 document.addEventListener('click',ev=>{
@@ -353,7 +355,7 @@ function doDraw(){
   if(busy)return;const set=S.sets.find(s=>s.id===drawSet),p=pool(set,oneWin);
   if(!p.length)return toast('No eligible guests left for this set');
   const pick=p[Math.floor(Math.random()*p.length)];
-  const done=()=>{const w={id:uid(),setId:set.id,regId:pick.id,nick:pick.nick,team:pick.team,full:winFull({regId:pick.id,nick:pick.nick})};S.wins.push(w);last=w;busy=false;save();render()};
+  const done=()=>{const w={id:uid(),setId:set.id,regId:pick.id,nick:pick.nick,team:pick.team,full:winFull({regId:pick.id,nick:pick.nick})};S.wins.push(w);last=w;busy=false;pendingCloudRender=false;save();render()};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
   busy=true;document.querySelector('[data-act=draw]').disabled=true;spinTo(set,p,pick,done);return;
   
@@ -412,8 +414,56 @@ function tabFile(){
   return {filename:slug+'-'+name+'.csv',data:csv(rows)};
 }
 async function download(){
-  if(!DL)return;
-  try{await DL.save(tabFile());toast('File saved')}catch(err){if(!err||err.code!=='declined')toast('Could not save the file. Try again.')}
+  const file=tabFile();
+  if(DL){
+    try{await DL.save(file);toast('File saved')}catch(err){if(!err||err.code!=='declined')toast('Could not save the file. Try again.')}
+    return;
+  }
+  try{
+    const blob=new Blob([file.data],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=file.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast('CSV downloaded: '+file.filename);
+  }catch(err){
+    toast('Could not download the file. Try again.');
+  }
+}
+let pendingCloudRender=false;
+window.rrApplyCloud=function(payload){
+  if(!payload||!payload.state||typeof payload.state!=='object')return;
+  S=Object.assign(fresh(),payload.state);
+  if(!Array.isArray(S.accounts)||!S.accounts.length)S.accounts=[{id:'admin',user:'admin',role:'Admin',salt:'',hash:''}];
+  if(!busy)wheel=null;
+  const activeEl=document.activeElement;
+  const viewEl=$('#view');
+  const isTyping=!!(activeEl&&viewEl&&viewEl.contains(activeEl)&&activeEl.matches('input, textarea, select'));
+  if(busy||isTyping){
+    pendingCloudRender=true;
+    head();
+  }else{
+    pendingCloudRender=false;
+    render();
+  }
+};
+const viewRoot=$('#view');
+if(viewRoot){
+  viewRoot.addEventListener('focusout',()=>{
+    if(!pendingCloudRender||busy)return;
+    setTimeout(()=>{
+      const activeEl=document.activeElement;
+      const stillTyping=!!(activeEl&&viewRoot.contains(activeEl)&&activeEl.matches('input, textarea, select'));
+      if(pendingCloudRender&&!busy&&!stillTyping){
+        pendingCloudRender=false;
+        render();
+      }
+    },120);
+  });
 }
 render();
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d){DL=d;render()}}).catch(()=>{})}catch(e){}

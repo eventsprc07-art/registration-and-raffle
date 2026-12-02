@@ -1,0 +1,15 @@
+{
+  "name": "registration-and-raffle",
+  "version": "1.0.0",
+  "description": "Event Registration & Raffle System with Supabase Real-Time Cloud Sync, Browser CSV Export, and Render + Cloudflare Workers Deployment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --check server.js && node --check cloud-sync.js"
+  },
+  "author": "eventsprc07-art",
+  "license": "ISC",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
