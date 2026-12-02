@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registration &amp; Raffle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f4f7fc;--surface:#fff;--ink:#1a2238;--mute:#566079;--line:#d9e0ee;--brand:#4db8f0;--brand-text:#0b5f93;--on-brand:#06223a;--hot:#e8333a;--gold:#ffd23f;--orange:#f58a1f;--ok:#6fd35a;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--surface:#18223a;--ink:#f1f4fb;--mute:#a5b0cc;--line:#2b3858;--brand:#6cc6ff;--brand-text:#8cd0ff;--on-brand:#06223a;--hot:#ff6b6b;--gold:#ffd54a;--orange:#ff9a3d;--ok:#8be37a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1626;--surface:#18223a;--ink:#f1f4fb;--mute:#a5b0cc;--line:#2b3858;--brand:#6cc6ff;--brand-text:#8cd0ff;--on-brand:#06223a;--hot:#ff6b6b;--gold:#ffd54a;--orange:#ff9a3d;--ok:#8be37a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;margin:0;line-height:1.15}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line);padding:14px 16px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;max-width:880px;margin:0 auto}
+h1{font-size:1.6rem;font-weight:800}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute);font-size:.92rem;margin-top:4px}
+.pill{border-radius:99px;padding:4px 12px;font-weight:700;font-size:.85rem;background:var(--brand);color:var(--on-brand);white-space:nowrap}
+.pill.raffle{background:var(--gold);color:#2a2000}
+nav{display:flex;gap:2px;overflow-x:auto;max-width:880px;margin:10px auto 0}
+nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;font-weight:500;color:var(--mute);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--ink);border-color:var(--hot);font-weight:700}
+main{max-width:880px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.card h2{font-size:1.25rem;margin-bottom:12px}
+label{display:block;font-weight:500;font-size:.92rem;margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+.btn{background:var(--brand);color:var(--on-brand);border:0;border-radius:6px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:none;color:var(--brand);border:1px solid var(--brand)}
+.btn:disabled,input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+.lnk{background:none;border:0;color:var(--hot);font:inherit;font-weight:500;cursor:pointer;padding:4px 6px}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+ul.list li:first-child{border-top:0}
+small,.mute{color:var(--mute)}
+.note{background:var(--bg);border-left:4px solid var(--gold);padding:10px 12px;border-radius:4px;margin:0 0 14px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 14px}
+.checks label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}
+.checks input{width:auto;margin:0}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:14px}
+.stat div{background:var(--bg);border-radius:8px;padding:12px}
+.stat b{display:block;font:800 1.9rem "Bricolage Grotesque",Figtree,sans-serif}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{padding:16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.seg button[aria-pressed="true"]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
+.seg small{display:block;font-weight:400}
+.ticket{border:3px dashed var(--gold);border-radius:14px;padding:26px 16px;text-align:center;margin:6px 0 16px;background:var(--bg)}
+.ticket .nm{font:800 clamp(1.6rem,7vw,3rem)/1.1 "Bricolage Grotesque",Figtree,sans-serif;word-break:break-word}
+.ticket .tm{color:var(--mute);margin-top:6px}
+.row{display:flex;gap:8px}
+.row input{margin-top:0}
+.msg{color:var(--hot);font-weight:500;min-height:1.3em;margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+.hide{display:none}
+header.top::before{content:"";display:block;height:6px;margin:-14px -16px 12px;background:linear-gradient(90deg,var(--hot) 0 20%,var(--orange) 20% 40%,var(--gold) 40% 60%,var(--ok) 60% 80%,var(--brand) 80%)}
+nav button:nth-child(1)[aria-selected="true"]{border-color:var(--hot)}
+nav button:nth-child(2)[aria-selected="true"]{border-color:var(--orange)}
+nav button:nth-child(3)[aria-selected="true"]{border-color:var(--gold)}
+nav button:nth-child(4)[aria-selected="true"]{border-color:var(--ok)}
+nav button:nth-child(5)[aria-selected="true"]{border-color:var(--brand)}
+nav button:nth-child(6)[aria-selected="true"]{border-color:var(--hot)}
+.pill{background:var(--ok);color:#10301a}
+.pill.raffle{background:var(--orange);color:#2a1500}
+.card{border-top-width:5px}
+main .card:nth-child(5n+1){border-top-color:var(--hot)}
+main .card:nth-child(5n+2){border-top-color:var(--orange)}
+main .card:nth-child(5n+3){border-top-color:var(--gold)}
+main .card:nth-child(5n+4){border-top-color:var(--ok)}
+main .card:nth-child(5n+5){border-top-color:var(--brand)}
+.stat div{border-top:4px solid var(--hot)}
+.stat div:nth-child(2){border-top-color:var(--orange)}
+.stat div:nth-child(3){border-top-color:var(--gold)}
+.seg button:nth-child(1)[aria-pressed="true"]{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.seg button:nth-child(2)[aria-pressed="true"]{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.ticket{border-color:var(--orange);box-shadow:0 0 0 5px var(--gold);margin:14px 5px 22px}
+.ticket .nm{color:var(--hot)}
+.btn[data-act="draw"]{background:var(--orange);color:#2a1500}
+.btn.alt{color:var(--brand-text);border-color:var(--brand)}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill-opacity='.4'%3E%3Ccircle cx='20' cy='30' r='5' fill='%23e8333a'/%3E%3Crect x='70' y='20' width='14' height='6' rx='1' fill='%23f58a1f' transform='rotate(35 77 23)'/%3E%3Ccircle cx='130' cy='45' r='4' fill='%23ffd23f'/%3E%3Crect x='180' y='25' width='14' height='6' fill='%236fd35a' transform='rotate(-30 187 28)'/%3E%3Crect x='30' y='95' width='14' height='6' fill='%234db8f0' transform='rotate(60 37 98)'/%3E%3Ccircle cx='95' cy='85' r='5' fill='%236fd35a'/%3E%3Crect x='150' y='100' width='14' height='6' fill='%23e8333a' transform='rotate(-50 157 103)'/%3E%3Ccircle cx='200' cy='90' r='4' fill='%234db8f0'/%3E%3Ccircle cx='15' cy='160' r='4' fill='%23ffd23f'/%3E%3Crect x='60' y='150' width='14' height='6' fill='%23e8333a' transform='rotate(20 67 153)'/%3E%3Ccircle cx='120' cy='165' r='5' fill='%23f58a1f'/%3E%3Crect x='170' y='170' width='14' height='6' fill='%234db8f0' transform='rotate(-20 177 173)'/%3E%3Ccircle cx='90' cy='205' r='4' fill='%23e8333a'/%3E%3Crect x='195' y='205' width='14' height='6' fill='%23ffd23f' transform='rotate(45 202 208)'/%3E%3C/g%3E%3C/svg%3E")}
+header.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:20px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='20'%3E%3Cpolygon points='1,0 19,0 10,18' fill='%23e8333a'/%3E%3Cpolygon points='21,0 39,0 30,18' fill='%23f58a1f'/%3E%3Cpolygon points='41,0 59,0 50,18' fill='%23ffd23f'/%3E%3Cpolygon points='61,0 79,0 70,18' fill='%236fd35a'/%3E%3Cpolygon points='81,0 99,0 90,18' fill='%234db8f0'/%3E%3C/svg%3E") repeat-x}
+main{padding-top:40px}
+nav button:nth-child(7)[aria-selected="true"]{border-color:var(--orange)}
+header.top::after{background:var(--bunting) repeat-x}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="head"><div><h1 id="hTitle"></h1><div class="meta" id="hMeta"></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right"><span class="pill" id="hStatus"></span><span id="hUser"></span></div></div>
+  <nav role="tablist" id="nav"></nav>
+</header>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+<script>
+const TABS=[['reg','Registration'],['pre','Pre-registration'],['set','Raffle set'],['draw','Raffle draw'],['status','Status'],['event','Event details']];
+const TYPES=['Christmas Party','New Years Party','Reunion','Teambuilding','Open-Play','Tournament','Others'];
+const KEY='regraffle_v1';
+const fresh=()=>({event:{type:'Christmas Party',other:'',theme:'',date:'',time:'',teams:['Team A','Team B']},status:'registration',regs:[],pre:[],sets:[],wins:[]});
+let S=fresh(),tab='reg',editSet=null,last=null,busy=false;
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const typeLabel=()=>S.event.type==='Others'?(S.event.other||'Event'):S.event.type;
+const fmtDate=d=>d?new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'}):'';
+const fmtTime=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+const teamOpts=sel=>S.event.teams.map(t=>`<option${t===sel?' selected':''}>${esc(t)}</option>`).join('');
+const dupNick=n=>S.regs.some(r=>r.nick.toLowerCase()===n.toLowerCase());
+
+const THEMES={
+ 'Christmas Party':{c:['#d8232a','#1f9d55','#ffc928'],p:[['tree','#1f9d55'],['bauble','#d8232a'],['flake','#3b9fd8'],['gift','#ffc928'],['cane','#d8232a'],['star','#ffc928'],['bauble','#1f9d55'],['flake','#3b9fd8']]},
+ 'New Years Party':{c:['#ffc928','#8f9bb3','#3b6fe0','#d63fa6'],p:[['burst','#ffc928'],['streamer','#d63fa6'],['star','#8f9bb3'],['burst','#3b6fe0'],['bar','#ffc928'],['dot','#d63fa6'],['burst','#d63fa6'],['streamer','#3b6fe0'],['star','#ffc928'],['bar','#8f9bb3']]},
+ 'Reunion':{c:['#b0173d','#f58a1f','#ffd23f','#2bb3a3','#e8647a'],p:[['wine','#b0173d'],['bar','#ffd23f'],['bottle','#2f7d4a'],['dot','#e8647a'],['wine','#d98a1f'],['streamer','#2bb3a3'],['bar','#f58a1f'],['bottle','#b0173d'],['dot','#2bb3a3'],['streamer','#e8647a']]},
+ 'Teambuilding':{c:['#2f7ee8','#3dbb6b','#f58a1f','#ffd23f'],p:[['puzzle','#2f7ee8'],['team','#3dbb6b'],['flag','#f58a1f'],['target','#e8333a'],['baton','#ffd23f'],['puzzle','#3dbb6b'],['team','#2f7ee8'],['flag','#e8333a'],['target','#f58a1f']]},
+ 'Open-Play':{c:['#ff4f9a','#19b8e6','#8bd32f','#ffd23f'],p:[['paddle','#19b8e6'],['garland','#8a94a8'],['ball','#c9e61e'],['bar','#ff4f9a'],['paddle','#ff4f9a'],['dot','#ffd23f'],['ball','#ffd23f'],['bar','#8bd32f'],['dot','#19b8e6'],['garland','#8a94a8']]},
+ 'Tournament':{c:['#e03a3a','#2d5fc4','#ffc928'],p:[['crossed','#2d5fc4'],['ball','#c9e61e'],['garland','#8a94a8'],['bar','#e03a3a'],['paddle','#e03a3a'],['bar','#ffc928'],['ball','#ffc928'],['dot','#2d5fc4'],['paddle','#2d5fc4'],['garland','#8a94a8'],['bar','#2d5fc4']]},
+ 'Others':{c:['#e8333a','#f58a1f','#ffd23f','#6fd35a','#4db8f0'],s:['dot','bar']}
+};
+const tl=(a,x,y)=>`transform='rotate(${a%30-15} ${x} ${y})'`;
+const SYM={
+ tree:(x,y,c,a)=>`<g fill='${c}' ${tl(a,x,y)}><polygon points='${x},${y-11} ${x+7},${y-3} ${x-7},${y-3}'/><polygon points='${x},${y-6} ${x+9},${y+5} ${x-9},${y+5}'/><rect x='${x-2}' y='${y+5}' width='4' height='5'/></g>`,
+ bauble:(x,y,c,a)=>`<g fill='${c}' ${tl(a,x,y)}><circle cx='${x}' cy='${y+2}' r='8'/><rect x='${x-3}' y='${y-9}' width='6' height='4' rx='1'/></g>`,
+ cane:(x,y,c,a)=>`<path d='M${x+5} ${y+10}L${x+5} ${y-4}A5 5 0 0 0 ${x-5} ${y-4}' fill='none' stroke='${c}' stroke-width='4' stroke-linecap='round' ${tl(a,x,y)}/>`,
+ gift:(x,y,c,a)=>`<g ${tl(a,x,y)}><rect x='${x-8}' y='${y-3}' width='16' height='12' fill='${c}'/><rect x='${x-9}' y='${y-7}' width='18' height='5' fill='${c}'/><rect x='${x-1.5}' y='${y-7}' width='3' height='16' fill='#fff' fill-opacity='.8'/></g>`,
+ burst:(x,y,c,a)=>{let s='';for(let i=0;i<8;i++){const t=i*Math.PI/4,cs=Math.cos(t),sn=Math.sin(t);s+=`<line x1='${(x+4*cs).toFixed(1)}' y1='${(y+4*sn).toFixed(1)}' x2='${(x+11*cs).toFixed(1)}' y2='${(y+11*sn).toFixed(1)}'/><circle cx='${(x+14*cs).toFixed(1)}' cy='${(y+14*sn).toFixed(1)}' r='1.6' stroke='none' fill='${c}'/>`}return `<g stroke='${c}' stroke-width='2' stroke-linecap='round'>${s}</g>`},
+ streamer:(x,y,c,a)=>`<path d='M${x-9} ${y}Q${x-4.5} ${y-7} ${x} ${y}T${x+9} ${y}' fill='none' stroke='${c}' stroke-width='2.5' stroke-linecap='round' ${tl(a*2,x,y)}/>`,
+ wine:(x,y,c,a)=>`<g fill='${c}' ${tl(a,x,y)}><path d='M${x-6} ${y-10}H${x+6}Q${x+7} ${y+2} ${x} ${y+3}Q${x-7} ${y+2} ${x-6} ${y-10}Z'/><rect x='${x-1}' y='${y+3}' width='2' height='7'/><rect x='${x-5}' y='${y+10}' width='10' height='2' rx='1'/></g>`,
+ bottle:(x,y,c,a)=>`<g fill='${c}' ${tl(a,x,y)}><rect x='${x-5}' y='${y-3}' width='10' height='14' rx='2'/><rect x='${x-2}' y='${y-12}' width='4' height='10'/></g>`,
+ puzzle:(x,y,c,a)=>`<g fill='${c}' ${tl(a,x,y)}><rect x='${x-7}' y='${y-7}' width='14' height='14'/><circle cx='${x}' cy='${y-9}' r='3.5'/><circle cx='${x+9}' cy='${y}' r='3.5'/></g>`,
+ flag:(x,y,c,a)=>`<g fill='${c}' ${tl(a,x,y)}><rect x='${x-6}' y='${y-11}' width='2' height='22'/><polygon points='${x-4},${y-11} ${x+9},${y-6} ${x-4},${y-1}'/></g>`,
+ target:(x,y,c,a)=>`<g fill='none' stroke='${c}' stroke-width='2'><circle cx='${x}' cy='${y}' r='9'/><circle cx='${x}' cy='${y}' r='4.5'/><circle cx='${x}' cy='${y}' r='1' fill='${c}'/></g>`,
+ team:(x,y,c,a)=>`<g fill='${c}' ${tl(a,x,y)}><circle cx='${x-5}' cy='${y-6}' r='3.5'/><circle cx='${x+5}' cy='${y-6}' r='3.5'/><rect x='${x-9}' y='${y-1}' width='8' height='10' rx='4'/><rect x='${x+1}' y='${y-1}' width='8' height='10' rx='4'/></g>`,
+ baton:(x,y,c,a)=>`<rect x='${x-10}' y='${y-2.5}' width='20' height='5' rx='2.5' fill='${c}' ${tl(a*3,x,y)}/>`,
+ paddle:(x,y,c,a)=>`<g ${tl(a,x,y)}><rect x='${x-7}' y='${y-12}' width='14' height='16' rx='6' fill='${c}'/><rect x='${x-2}' y='${y+4}' width='4' height='8' rx='1' fill='#7a869a'/></g>`,
+ ball:(x,y,c,a)=>`<g><circle cx='${x}' cy='${y}' r='8' fill='${c}'/><g fill='#fff' fill-opacity='.9'><circle cx='${x}' cy='${y}' r='1.5'/><circle cx='${x-4}' cy='${y-3}' r='1.4'/><circle cx='${x+4}' cy='${y-3}' r='1.4'/><circle cx='${x-4}' cy='${y+3.5}' r='1.4'/><circle cx='${x+4}' cy='${y+3.5}' r='1.4'/></g></g>`,
+ crossed:(x,y,c,a)=>`<g><g transform='rotate(-35 ${x} ${y})'><rect x='${x-7}' y='${y-14}' width='14' height='16' rx='6' fill='${c}'/><rect x='${x-2}' y='${y+2}' width='4' height='9' rx='1' fill='#7a869a'/></g><g transform='rotate(35 ${x} ${y})'><rect x='${x-7}' y='${y-14}' width='14' height='16' rx='6' fill='#e03a3a'/><rect x='${x-2}' y='${y+2}' width='4' height='9' rx='1' fill='#7a869a'/></g></g>`,
+ garland:(x,y,c,a)=>{let s=`<path d='M${x-30} ${y-6}Q${x} ${y+6} ${x+30} ${y-6}' fill='none' stroke='#8a94a8' stroke-width='1.5'/>`;['#e8333a','#ffc928','#3dbb6b','#2d9ce8'].forEach((k,i)=>{const t=.14+i*.24,px=(1-t)*(1-t)*(x-30)+2*(1-t)*t*x+t*t*(x+30),py=(1-t)*(1-t)*(y-6)+2*(1-t)*t*(y+6)+t*t*(y-6);s+=`<polygon points='${(px-6).toFixed(1)},${py.toFixed(1)} ${(px+6).toFixed(1)},${py.toFixed(1)} ${px.toFixed(1)},${(py+11).toFixed(1)}' fill='${k}'/>`});return s}
+};
+function shape(s,x,y,c,a){
+  if(SYM[s])return SYM[s](x,y,c,a);
+  const T=`transform='rotate(${a} ${x} ${y})'`;
+  if(s==='dot')return `<circle cx='${x}' cy='${y}' r='5' fill='${c}'/>`;
+  if(s==='ring')return `<circle cx='${x}' cy='${y}' r='6' fill='none' stroke='${c}' stroke-width='2.5'/>`;
+  if(s==='bar')return `<rect x='${x-7}' y='${y-3}' width='14' height='6' rx='1' fill='${c}' ${T}/>`;
+  if(s==='tri')return `<polygon points='${x},${y-7} ${x+7},${y+6} ${x-7},${y+6}' fill='${c}' ${T}/>`;
+  if(s==='star'){let p='';for(let i=0;i<10;i++){const r=i%2?3.5:8,t=Math.PI*i/5-Math.PI/2;p+=(x+r*Math.cos(t)).toFixed(1)+','+(y+r*Math.sin(t)).toFixed(1)+' '}return `<polygon points='${p}' fill='${c}'/>`}
+  return `<g stroke='${c}' stroke-width='2' stroke-linecap='round' ${T}><line x1='${x-8}' y1='${y}' x2='${x+8}' y2='${y}'/><line x1='${x-4}' y1='${y-7}' x2='${x+4}' y2='${y+7}'/><line x1='${x-4}' y1='${y+7}' x2='${x+4}' y2='${y-7}'/></g>`;
+}
+function applyTheme(type){
+  const t=THEMES[type||S.event.type]||THEMES.Others;
+  const pts=[[20,30],[75,22],[130,45],[185,28],[35,98],[95,85],[155,102],[200,90],[15,160],[65,152],[120,165],[175,172],[90,205],[200,205]];
+  let g='';pts.forEach(([x,y],i)=>{g+=(()=>{const q=t.p?t.p[i%t.p.length]:[t.s[i%t.s.length],t.c[i%t.c.length]];return shape(q[0],x,y,q[1],(i*47)%90)})()});
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g fill-opacity='.5' stroke-opacity='.5'>${g}</g></svg>`;
+  document.body.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+  let b='';for(let i=0;i<5;i++)b+=`<polygon points='${i*20+1},0 ${i*20+19},0 ${i*20+10},18' fill='${t.c[i%t.c.length]}'/>`;
+  const fl=`<svg xmlns='http://www.w3.org/2000/svg' width='100' height='20'>${b}</svg>`;
+  document.body.style.setProperty('--bunting','url("data:image/svg+xml,'+encodeURIComponent(fl)+'")');
+}
+function head(){
+  applyTheme();
+  $('#hTitle').textContent=typeLabel();
+  const e=S.event,bits=[e.theme&&'Theme: '+e.theme,fmtDate(e.date),fmtTime(e.time)].filter(Boolean);
+  $('#hMeta').innerHTML=bits.length?bits.map(b=>`<span>${esc(b)}</span>`).join(''):'<span>Add the date, time and theme under Event details.</span>';
+  const p=$('#hStatus');p.textContent=S.status==='registration'?'Registration open':'Raffle on';p.className='pill'+(S.status==='raffle'?' raffle':'');
+  const u=authOn()?meAcc():null;
+  $('#hUser').innerHTML=u?`<small>${esc(u.user)} (${esc(u.role)})</small><br><button class='lnk' data-act='mypw'>Change password</button><button class='lnk' data-act='signout'>Sign out</button>`:'';
+  $('#nav').innerHTML=navTabs().map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('');
+}
+
+function vReg(){
+  const open=S.status==='registration',d=open?'':' disabled';
+  const wait=S.pre.filter(p=>!p.checked);
+  return `<section class="card"><h2>Employee registration</h2>
+  ${open?'':'<p class="note">Registration is closed. Set Status to Registration to add guests.</p>'}
+  <form data-form="reg"><div class="grid"><label>Nickname<input name="nick" required maxlength="30" autocomplete="off"${d}></label>
+  <label>Team<select name="team"${d}>${teamOpts()}</select></label></div>
+  <p class="mute" id="preHint" aria-live="polite" style="white-space:pre-line"></p><button class="btn"${d}>Register</button><p class="msg" id="msg"></p></form></section>
+  <section class="card"><h2>Registered guests (${S.regs.length})</h2>
+  ${S.regs.length?`<ul class="list">${S.regs.slice().reverse().map(r=>`<li><span><b>${esc(r.nick)}</b> <small>${esc(r.team)}</small></span><button class="lnk" data-act="delReg" data-id="${r.id}">Remove</button></li>`).join('')}</ul>`:'<p class="mute">No guests registered yet.</p>'}</section>`;
+}
+function vPre(){
+  return `<section class="card"><h2>Pre-register a guest</h2>
+  <form data-form="pre"><div class="grid"><label>First name<input name="first" required maxlength="40"></label>
+  <label>Nickname<input name="nick" required maxlength="30"></label>
+  <label>MI (optional)<input name="mi" maxlength="2"></label>
+  <label>Surname<input name="sur" required maxlength="40"></label>
+  <label>Team<select name="team">${teamOpts()}</select></label></div>
+  <button class="btn">Pre-register</button><p class="msg" id="msg"></p></form></section>
+  <section class="card"><h2>Pre-registered guests (${S.pre.length})</h2>
+  ${S.pre.length?`<ul class="list">${S.pre.map(p=>`<li><span><b>${esc(p.nick)}</b> <small>${esc(p.first)} ${p.mi?esc(p.mi)+'. ':''}${esc(p.sur)}, ${esc(p.team)}</small></span><span>${p.checked?'<small>Checked in</small>':'<small>Waiting</small>'} <button class="lnk" data-act="delPre" data-id="${p.id}">Remove</button></span></li>`).join('')}</ul>`:'<p class="mute">No pre-registrations yet.</p>'}</section>`;
+}
+function vSet(){
+  const e=S.sets.find(s=>s.id===editSet),nextNo=S.sets.reduce((m,s)=>Math.max(m,s.num),0)+1;
+  const picked=e?e.teams:S.event.teams;
+  return `<section class="card"><h2>${e?'Edit raffle set':'New raffle set'}</h2>
+  <form data-form="set"><div class="grid"><label>Set number<input name="num" type="number" min="1" required value="${e?e.num:nextNo}"></label>
+  <label>Qty<input name="qty" type="number" min="1" required value="${e?e.qty:1}"></label></div>
+  <label>Items to be raffled<textarea name="items" required>${e?esc(e.items):''}</textarea></label>
+  <div><b>Teams included in this raffle</b><div class="checks">${S.event.teams.map(t=>`<label><input type="checkbox" name="teams" value="${esc(t)}"${picked.includes(t)?' checked':''}>${esc(t)}</label>`).join('')}</div></div>
+  <button class="btn">${e?'Update set':'Save set'}</button> ${e?'<button type="button" class="btn alt" data-act="cancelSet">Cancel</button>':''}<p class="msg" id="msg"></p></form></section>
+  <section class="card"><h2>Raffle sets (${S.sets.length})</h2>
+  ${S.sets.length?`<ul class="list">${S.sets.slice().sort((a,b)=>a.num-b.num).map(s=>`<li><span><b>Set ${s.num}</b> &times; ${s.qty}<br>${esc(s.items)}<br><small>${s.teams.length===S.event.teams.length?'All teams':esc(s.teams.join(', '))||'No teams'}</small></span><span><button class="lnk" data-act="editSet" data-id="${s.id}">Edit</button><button class="lnk" data-act="delSet" data-id="${s.id}">Delete</button></span></li>`).join('')}</ul>`:'<p class="mute">No sets yet. Add the first one above.</p>'}</section>`;
+}
+function pool(set,one){
+  return S.regs.filter(r=>set.teams.includes(r.team)&&!S.wins.some(w=>w.regId===r.id&&(one||w.setId===set.id)));
+}
+function vDraw(){
+  if(!S.sets.length)return '<section class="card"><h2>Raffle draw</h2><p class="mute">Create a raffle set first.</p></section>';
+  if(!S.sets.some(s=>s.id===drawSet))drawSet=S.sets[0].id;
+  const set=S.sets.find(s=>s.id===drawSet),won=S.wins.filter(w=>w.setId===set.id).length,left=set.qty-won,one=oneWin;
+  const live=S.status==='raffle';ensureWheel(set);
+  const t=last&&last.setId===set.id?last:null;
+  return `<section class="card"><h2>Raffle draw</h2>
+  ${live?'':'<p class="note">Raffle is not open. Set Status to Raffle to draw.</p>'}
+  <label>Raffle set<select id="drawSel">${S.sets.slice().sort((a,b)=>a.num-b.num).map(s=>`<option value="${s.id}"${s.id===set.id?' selected':''}>Set ${s.num}: ${esc(s.items.slice(0,40))}</option>`).join('')}</select></label>
+  <p><b>${esc(set.items)}</b><br><small>${left>0?left+' of '+set.qty+' still to draw':'All '+set.qty+' drawn'}. ${pool(set,one).length} eligible guests.</small></p>
+  <div class="checks"><label><input type="checkbox" id="oneWin"${one?' checked':''}>One prize per guest</label></div>
+  <canvas id='wheel' style='display:block;width:min(100%,420px);aspect-ratio:1;margin:8px auto'></canvas><div class="ticket" aria-live="polite"><div class="nm" id="tk">${t?esc(winFull(t)):'?'}</div><div class="tm">${t?'Team: '+esc(t.team)+'<br><small>Nickname: '+esc(t.nick)+'</small>':'Press Spin to pick a winner'}</div></div>
+  <button class="btn" data-act="draw"${live&&left>0?'':' disabled'}>Spin the wheel</button></section>
+  <section class="card"><h2>Winners (${S.wins.length})</h2>
+  ${S.wins.length?`<ul class="list">${S.wins.slice().reverse().map(w=>{const s=S.sets.find(x=>x.id===w.setId);return `<li><span><b>${esc(winFull(w))}</b> <small>Team: ${esc(w.team)}, Set ${s?s.num:'?'}, nickname: ${esc(w.nick)}</small></span><button class="lnk" data-act="delWin" data-id="${w.id}">Remove</button></li>`}).join('')}</ul>`:'<p class="mute">No winners yet.</p>'}</section>`;
+}
+let drawSet=null,oneWin=true;
+function vStatus(){
+  const byTeam=S.event.teams.map(t=>`<li><span>${esc(t)}</span><b>${S.regs.filter(r=>r.team===t).length}</b></li>`).join('');
+  return `<section class="card"><h2>Status</h2><div class="seg">
+  <button data-act="status" data-v="registration" aria-pressed="${S.status==='registration'}">Registration<small>Guests can register</small></button>
+  <button data-act="status" data-v="raffle" aria-pressed="${S.status==='raffle'}">Raffle<small>Draws are open, registration closes</small></button></div></section>
+  <section class="card"><div class="stat"><div><b>${S.regs.length}</b>Registered</div><div><b>${S.pre.filter(p=>!p.checked).length}</b>Waiting to check in</div><div><b>${S.wins.length}</b>Winners drawn</div></div>
+  <h2>Guests by team</h2><ul class="list">${byTeam}</ul></section>
+  <section class="card"><h2>Reset</h2><p class="mute">Clears all guests, sets and winners. Event details stay.</p><button class="btn alt" data-act="reset">Clear everything</button></section>`;
+}
+function vEvent(){
+  const e=S.event;
+  return `<section class="card"><h2>Event details</h2><p class="mute">These show in the header of every tab.</p>
+  <form data-form="event"><div class="grid"><label>Event type<select name="type" id="evType">${TYPES.map(t=>`<option${t===e.type?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label id="otherWrap" class="${e.type==='Others'?'':'hide'}">Other event type<input name="other" maxlength="40" value="${esc(e.other)}"></label></div>
+  <label>Event theme<input name="theme" maxlength="60" value="${esc(e.theme)}"></label>
+  <div class="grid"><label>Date<input type="date" name="date" value="${esc(e.date)}"></label><label>Time<input type="time" name="time" value="${esc(e.time)}"></label></div>
+  <b>Teams</b><div id="teamBox" style="margin:6px 0 10px">${e.teams.map(t=>`<div class="row" style="margin-bottom:8px"><input name="team" value="${esc(t)}" maxlength="30" aria-label="Team name"></div>`).join('')}</div>
+  <button type="button" class="btn alt" data-act="addTeam">Add team</button>
+  <p><button class="btn">Save event details</button></p></form></section>`;
+}
+const VIEWS={reg:vReg,pre:vPre,set:vSet,draw:vDraw,status:vStatus,event:vEvent,acct:vAcct,login:vLogin,mypw:vMyPw};
+function render(){const al=allowed();if(signedOut()){if(tab!=='reg'&&tab!=='login')tab='login'}else{const ok=tab==='mypw'?!!meAcc():al.includes(tab);if(!ok)tab=al[0]||'reg'}head();$('#view').innerHTML=VIEWS[tab]()+(DL&&!signedOut()&&tab!=='mypw'?'<div style="text-align:center;margin-top:8px"><button class="btn alt" data-act="dl">Download this tab (CSV)</button></div>':'');if(tab==='draw')drawWheel()}
+function msg(t){const m=$('#msg');if(m)m.textContent=t}
+
+document.addEventListener('click',ev=>{
+  const tb=ev.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;if(tab==='draw'&&!busy)wheel=null;render();window.scrollTo(0,0);return}
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='delReg'){const r=S.regs.find(x=>x.id===id);S.regs=S.regs.filter(x=>x.id!==id);S.pre.forEach(p=>{if(p.regId===id)p.checked=false});}
+  else if(a==='delPre')S.pre=S.pre.filter(x=>x.id!==id);
+  else if(a==='checkin'){const p=S.pre.find(x=>x.id===id);if(dupNick(p.nick)){toast('Nickname “'+p.nick+'” is already registered');return}
+    const r={id:uid(),nick:p.nick,team:p.team};S.regs.push(r);p.checked=true;p.regId=r.id;toast(p.nick+' checked in')}
+  else if(a==='editSet'){editSet=id}
+  else if(a==='cancelSet'){editSet=null}
+  else if(a==='delSet'){S.sets=S.sets.filter(x=>x.id!==id);S.wins=S.wins.filter(w=>w.setId!==id);if(editSet===id)editSet=null}
+  else if(a==='delWin'){S.wins=S.wins.filter(x=>x.id!==id);last=null}
+  else if(a==='status'){S.status=b.dataset.v}
+  else if(a==='reset'){if(!confirm('Clear all guests, sets and winners?'))return;S.regs=[];S.pre=[];S.sets=[];S.wins=[];last=null}
+  else if(a==='addTeam'){const i=document.createElement('div');i.className='row';i.style.marginBottom='8px';i.innerHTML='<input name="team" maxlength="30" aria-label="Team name" placeholder="New team name">';$('#teamBox').appendChild(i);i.firstChild.focus();return}
+  else if(a==='draw'){return doDraw()}
+  else if(a==='dl'){return download()}
+  else if(a==='pwOpen'){pwFor=id}
+  else if(a==='pwCancel'){pwFor=null;if(tab==='mypw')tab=allowed()[0]||'reg'}
+  else if(a==='mypw'){tab='mypw';pwFor=me}
+  else if(a==='pwReset'){const x=S.accounts.find(v=>v.id===id);if(x&&confirm('Remove the password of '+x.user+'?')){x.hash='';x.salt=''}}
+  else if(a==='acctDel'){const x=S.accounts.find(v=>v.id===id);if(x&&confirm('Remove the account '+x.user+'?'))S.accounts=S.accounts.filter(v=>v.id!==id)}
+  else if(a==='signout'){me=null;pwFor=null;tab='reg';try{sessionStorage.removeItem('rr_me')}catch(e){}}
+  save();render();
+});
+document.addEventListener('change',ev=>{
+  if(ev.target.id==='drawSel'){drawSet=ev.target.value;wheel=null;render()}
+  if(ev.target.id==='oneWin'){oneWin=ev.target.checked;wheel=null;render()}
+  if(ev.target.id==='evType'){$('#otherWrap').classList.toggle('hide',ev.target.value!=='Others');applyTheme(ev.target.value)}
+});
+document.addEventListener('submit',ev=>{
+  const f=ev.target.closest('[data-form]');if(!f)return;ev.preventDefault();
+  const d=new FormData(f),k=f.dataset.form;
+  if(k==='reg'){const nick=d.get('nick').trim();if(!nick)return msg('Enter a nickname.');if(dupNick(nick))return msg('This nickname is already registered.');
+    const team=d.get('team'),pm=preMatch(nick,team);if(!pm){return msg(preNick(nick)?'Your team does not match your pre-registration. Check your team and try again.':'This nickname is not in the pre-registration list. Check the spelling or see the organizer.')}const r={id:uid(),nick:pm.nick,team};S.regs.push(r);pm.checked=true;pm.regId=r.id;save();render();toast('Welcome, '+fullOf(pm)+' ('+pm.team+')! You are checked in');$('input[name=nick]').focus();return}
+  if(k==='pre'){const nick=d.get('nick').trim();S.pre.push({id:uid(),first:d.get('first').trim(),nick,mi:d.get('mi').trim().toUpperCase(),sur:d.get('sur').trim(),team:d.get('team'),checked:false});save();render();toast('Pre-registered '+nick);return}
+  if(k==='set'){const num=+d.get('num'),teams=d.getAll('teams');
+    if(S.sets.some(s=>s.num===num&&s.id!==editSet))return msg('Set '+num+' already exists. Pick another number.');
+    if(!teams.length)return msg('Tick at least one team.');
+    const o={num,qty:Math.max(1,+d.get('qty')),items:d.get('items').trim(),teams};
+    if(editSet)Object.assign(S.sets.find(s=>s.id===editSet),o);else S.sets.push(Object.assign({id:uid()},o));
+    editSet=null;save();render();toast('Set saved');return}
+  if(k==='event'){const teams=[...new Set(d.getAll('team').map(t=>t.trim()).filter(Boolean))];if(!teams.length)return toast('Add at least one team');
+    Object.assign(S.event,{type:d.get('type'),other:(d.get('other')||'').trim(),theme:d.get('theme').trim(),date:d.get('date'),time:d.get('time'),teams});
+    S.sets.forEach(s=>s.teams=s.teams.filter(t=>teams.includes(t)));
+    save();render();toast('Event details saved')}
+});
+function preNick(nick){const v=nick.trim().toLowerCase();return S.pre.find(p=>!p.checked&&p.nick.toLowerCase()===v)}
+function preMatch(nick,team){const p=preNick(nick);return p&&p.team===team?p:undefined}
+function showMatch(){
+  const f=$('form[data-form=reg]'),h=$('#preHint');if(!f||!h)return;
+  const nick=f.elements.nick.value.trim(),team=f.elements.team.value;
+  if(!nick){h.className='mute';h.textContent='';return}
+  const pm=preMatch(nick,team);
+  if(pm){h.className='note';h.textContent='Full name: '+fullOf(pm)+'\nTeam: '+pm.team+'\nIf this is correct, press Register.'}
+  else if(preNick(nick)){h.className='note';h.textContent='This nickname is pre-registered under a different team. Check your team.'}
+  else if(dupNick(nick)){h.className='note';h.textContent='This nickname is already registered.'}
+  else{h.className='note';h.textContent='This nickname is not in the pre-registration list. Check the spelling.'}
+}
+document.addEventListener('input',ev=>{if(ev.target.name==='nick'&&tab==='reg')showMatch()});
+document.addEventListener('change',ev=>{if(ev.target.name==='team'&&tab==='reg')showMatch()});
+let wheel=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function ensureWheel(set){if(wheel&&wheel.setId===set.id)return;const p=shuffle(pool(set,oneWin).slice());wheel={setId:set.id,labels:p.slice(0,24).map(r=>({id:r.id,name:r.nick})),rot:Math.random()*6.28}}
+function drawWheel(){
+  const cv=$('#wheel');if(!cv||!wheel)return;
+  const size=cv.clientWidth||320,dpr=window.devicePixelRatio||1,px=Math.round(size*dpr);
+  if(cv.width!==px){cv.width=px;cv.height=px}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,size,size);
+  const cx=size/2,R=size/2-8,L=wheel.labels,n=L.length,cols=['#e8333a','#f58a1f','#ffd23f','#6fd35a','#4db8f0'],ink='#1a2238';
+  if(!n){g.beginPath();g.arc(cx,cx,R,0,7);g.fillStyle='#d9e0ee';g.fill();g.fillStyle=ink;g.font='600 16px Figtree,sans-serif';g.textAlign='center';g.fillText('No eligible guests',cx,cx)}
+  else{
+    const seg=2*Math.PI/n,fs=Math.max(10,Math.min(16,Math.floor(R*seg*.5)));
+    L.forEach((l,i)=>{
+      const a0=wheel.rot+i*seg,ci=(i===n-1&&n>1&&i%5===0)?2:i%5;
+      g.beginPath();g.moveTo(cx,cx);g.arc(cx,cx,R,a0,a0+seg);g.closePath();g.fillStyle=cols[ci];g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+      g.save();g.translate(cx,cx);g.rotate(a0+seg/2);g.textAlign='right';g.textBaseline='middle';g.fillStyle=ink;g.font='700 '+fs+'px Figtree,sans-serif';
+      g.fillText(l.name.length>14?l.name.slice(0,13)+'…':l.name,R-12,0);g.restore();
+    });
+  }
+  g.beginPath();g.arc(cx,cx,16,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle=ink;g.lineWidth=3;g.stroke();
+  g.beginPath();g.moveTo(cx-13,2);g.lineTo(cx+13,2);g.lineTo(cx,30);g.closePath();g.fillStyle=ink;g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+}
+function spinTo(set,p,pick,done){
+  const list=shuffle([pick].concat(shuffle(p.filter(x=>x.id!==pick.id)).slice(0,23)));
+  wheel={setId:set.id,labels:list.map(r=>({id:r.id,name:r.nick})),rot:wheel?wheel.rot:0};
+  const tk=$('#tk');if(tk)tk.textContent='Spinning…';
+  const n=list.length,seg=2*Math.PI/n,w=list.findIndex(r=>r.id===pick.id),u=.15+Math.random()*.7,TAU=2*Math.PI;
+  const fin=-Math.PI/2-(w+u)*seg,start=wheel.rot,delta=((fin-start)%TAU+TAU)%TAU,target=start+delta+TAU*6,dur=5200,t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);wheel.rot=start+(target-start)*e;drawWheel();if(k<1)requestAnimationFrame(step);else{wheel.rot=target%TAU;done()}};
+  requestAnimationFrame(step);
+}
+addEventListener('resize',()=>{if(tab==='draw')drawWheel()});
+function fullOf(p){return p.first+' '+(p.mi?p.mi+'. ':'')+p.sur}
+function winFull(w){if(w.full)return w.full;const p=S.pre.find(x=>x.regId===w.regId);return p?fullOf(p):w.nick}
+function doDraw(){
+  if(busy)return;const set=S.sets.find(s=>s.id===drawSet),p=pool(set,oneWin);
+  if(!p.length)return toast('No eligible guests left for this set');
+  const pick=p[Math.floor(Math.random()*p.length)];
+  const done=()=>{const w={id:uid(),setId:set.id,regId:pick.id,nick:pick.nick,team:pick.team,full:winFull({regId:pick.id,nick:pick.nick})};S.wins.push(w);last=w;busy=false;save();render()};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
+  busy=true;document.querySelector('[data-act=draw]').disabled=true;spinTo(set,p,pick,done);return;
+  
+}
+const ROLES={'Admin':['reg','pre','set','draw','status','event','acct'],'Display':['reg','draw'],'Registration Committee':['reg','pre','set','draw','status','event'],'President':['draw','status']};
+if(!Array.isArray(S.accounts)||!S.accounts.length)S.accounts=[{id:'admin',user:'admin',role:'Admin',salt:'',hash:''}];
+let me=null,pwFor=null;
+try{me=sessionStorage.getItem('rr_me')||null}catch(e){}
+const authOn=()=>S.accounts.some(a=>a.hash);
+const meAcc=()=>S.accounts.find(a=>a.id===me);
+const signedOut=()=>authOn()&&!meAcc();
+const allowed=()=>!authOn()?ROLES.Admin:(meAcc()?(ROLES[meAcc().role]||[]):['reg']);
+function vMyPw(){const a=meAcc();if(!a)return '';return `<section class='card'><h2>Change password</h2><p class='mute'>Signed in as <b>${esc(a.user)}</b> (${esc(a.role)}).</p><form data-form='pw'><label>Current password<input type='password' name='cur' required autocomplete='current-password'></label><div class='grid'><label>New password<input type='password' name='pw1' required minlength='6' autocomplete='new-password'></label><label>Confirm new password<input type='password' name='pw2' required minlength='6' autocomplete='new-password'></label></div><p class='mute'>Use at least 6 characters.</p><button class='btn'>Save password</button> <button type='button' class='btn alt' data-act='pwCancel'>Cancel</button><p class='msg' id='msg'></p></form></section>`}
+const navTabs=()=>signedOut()?[['reg','Registration'],['login','Sign in']]:TABS.concat([['acct','Accounts']]).filter(t=>allowed().includes(t[0]));
+const hex=u=>Array.from(u).map(x=>x.toString(16).padStart(2,'0')).join('');
+const newSalt=()=>hex(crypto.getRandomValues(new Uint8Array(12)));
+async function pwHash(salt,pw){const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},k,256);return hex(new Uint8Array(bits))}
+function vLogin(){return `<section class='card'><h2>Sign in</h2><p class='mute'>Sign in to open the other tabs. Employees can register without signing in.</p><form data-form='login'><div class='grid'><label>Username<input name='user' required autocomplete='username'></label><label>Password<input type='password' name='pw' required autocomplete='current-password'></label></div><button class='btn'>Sign in</button><p class='msg' id='msg'></p></form></section>`}
+function vAcct(){
+  const a=pwFor?S.accounts.find(x=>x.id===pwFor):null,on=authOn(),who=S.accounts.find(x=>x.id===me);
+  const note=on?`<p class='note'>Sign-in is on. Signed in as <b>${esc(who?who.user:'')}</b>. <button class='lnk' data-act='signout'>Sign out</button></p>`:`<p class='note'>No password is set yet, so anyone can open every tab. Set a password for an account to turn on sign-in. The Registration tab always stays open to employees.</p>`;
+  const list=S.accounts.map(x=>`<li><span><b>${esc(x.user)}</b> <small>${esc(x.role)}, password ${x.hash?'set':'not set'}</small></span><span><button class='lnk' data-act='pwOpen' data-id='${x.id}'>${x.hash?'Change password':'Set password'}</button>${x.hash&&x.id!==me?`<button class='lnk' data-act='pwReset' data-id='${x.id}'>Reset</button>`:''}${S.accounts.length>1&&x.id!==me?`<button class='lnk' data-act='acctDel' data-id='${x.id}'>Remove</button>`:''}</span></li>`).join('');
+  const pw=a?`<section class='card'><h2>${a.hash?'Change password':'Set password'} for ${esc(a.user)}</h2><form data-form='pw'>${a.hash?`<label>Current password<input type='password' name='cur' required autocomplete='current-password'></label>`:''}<div class='grid'><label>New password<input type='password' name='pw1' required minlength='6' autocomplete='new-password'></label><label>Confirm new password<input type='password' name='pw2' required minlength='6' autocomplete='new-password'></label></div><p class='mute'>Use at least 6 characters.</p><button class='btn'>Save password</button> <button type='button' class='btn alt' data-act='pwCancel'>Cancel</button><p class='msg' id='msg'></p></form></section>`:'';
+  return `<section class='card'><h2>Accounts (${S.accounts.length})</h2>${note}<ul class='list'>${list}</ul><p class='mute' style='margin-bottom:0'><b>Admin</b>: all tabs. <b>Registration Committee</b>: all tabs except Accounts. <b>Display</b>: Registration and Raffle draw. <b>President</b>: Raffle draw and Status.</p></section>${pw}<section class='card'><h2>Add an account</h2><form data-form='acctAdd'><div class='grid'><label>Username<input name='user' required maxlength='30' autocomplete='off'></label><label>Role<select name='role'>${Object.keys(ROLES).map(r=>`<option>${r}</option>`).join('')}</select></label></div><button class='btn'>Add account</button><p class='msg' id='msg'></p></form></section>`;
+}
+document.addEventListener('submit',async ev=>{
+  const f=ev.target.closest('[data-form]');if(!f)return;const k=f.dataset.form;
+  if(!['acctAdd','pw','login'].includes(k))return;
+  ev.preventDefault();const d=new FormData(f);
+  try{
+    if(k==='acctAdd'){const user=d.get('user').trim();if(!user)return msg('Enter a username.');if(S.accounts.some(a=>a.user.toLowerCase()===user.toLowerCase()))return msg('That username already exists.');S.accounts.push({id:uid(),user,role:d.get('role'),salt:'',hash:''});save();render();toast('Account added. Set its password when ready.')}
+    else if(k==='pw'){const a=S.accounts.find(x=>x.id===pwFor);if(!a)return;const p1=d.get('pw1'),p2=d.get('pw2'),first=!authOn();
+      if(first&&a.role!=='Admin')return msg('Set the password of an Admin account first, so someone can manage accounts.');if(p1.length<6)return msg('Use at least 6 characters.');if(p1!==p2)return msg('The new passwords do not match.');
+      if(a.hash&&await pwHash(a.salt,d.get('cur')||'')!==a.hash)return msg('The current password is not correct.');
+      const salt=newSalt();a.hash=await pwHash(salt,p1);a.salt=salt;
+      if(first){me=a.id;try{sessionStorage.setItem('rr_me',me)}catch(e){}}
+      pwFor=null;if(tab==='mypw')tab=allowed()[0]||'reg';save();render();toast('Password saved')}
+    else if(k==='login'){const u=d.get('user').trim().toLowerCase(),a=S.accounts.find(x=>x.user.toLowerCase()===u);
+      if(!a||!a.hash||await pwHash(a.salt,d.get('pw'))!==a.hash)return msg('Username or password is not correct.');
+      me=a.id;try{sessionStorage.setItem('rr_me',me)}catch(e){}tab='status';render();toast('Signed in as '+a.user)}
+  }catch(err){msg('This browser could not check the password. Try again.')}
+});
+let DL=null;
+const csvCell=v=>{v=String(v==null?'':v);if(v&&['=','+','-','@'].includes(v[0]))v="'"+v;return '"'+v.split('"').join('""')+'"'};
+const csv=rows=>String.fromCharCode(0xFEFF)+rows.map(r=>r.map(csvCell).join(',')).join(String.fromCharCode(13,10));
+function tabFile(){
+  const e=S.event,slug=(typeLabel()||'event').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'event';
+  let name,rows;
+  if(tab==='reg'){name='registration';rows=[['Nickname','Team','Source']].concat(S.regs.map(r=>[r.nick,r.team,S.pre.some(p=>p.regId===r.id)?'Pre-registered':'Walk-in']))}
+  else if(tab==='pre'){name='pre-registration';rows=[['First Name','Nickname','MI','Surname','Team','Status']].concat(S.pre.map(p=>[p.first,p.nick,p.mi,p.sur,p.team,p.checked?'Checked in':'Waiting']))}
+  else if(tab==='set'){name='raffle-sets';rows=[['Set Number','Qty','Items','Teams Included','Drawn','Remaining']].concat(S.sets.slice().sort((a,b)=>a.num-b.num).map(s=>{const w=S.wins.filter(x=>x.setId===s.id).length;return[s.num,s.qty,s.items,s.teams.join('; '),w,Math.max(0,s.qty-w)]}))}
+  else if(tab==='draw'){name='raffle-winners';rows=[['Draw Order','Set Number','Items','Winner Full Name','Winner Nickname','Team']].concat(S.wins.map((w,i)=>{const s=S.sets.find(x=>x.id===w.setId)||{};return[i+1,s.num==null?'':s.num,s.items||'',winFull(w),w.nick,w.team]}))}
+  else if(tab==='status'){name='status';rows=[['Item','Value'],['Status',S.status==='registration'?'Registration':'Raffle'],['Registered',S.regs.length],['Pre-registered, waiting',S.pre.filter(p=>!p.checked).length],['Winners drawn',S.wins.length]].concat(e.teams.map(t=>['Registered in '+t,S.regs.filter(r=>r.team===t).length]))}
+  else if(tab==='acct'){name='accounts';rows=[['Username','Role','Password']].concat(S.accounts.map(a=>[a.user,a.role,a.hash?'Set':'Not set']))}
+  else{name='event-details';rows=[['Field','Value'],['Event type',typeLabel()],['Theme',e.theme],['Date',e.date],['Time',e.time],['Teams',e.teams.join('; ')]]}
+  return {filename:slug+'-'+name+'.csv',data:csv(rows)};
+}
+async function download(){
+  if(!DL)return;
+  try{await DL.save(tabFile());toast('File saved')}catch(err){if(!err||err.code!=='declined')toast('Could not save the file. Try again.')}
+}
+render();
+try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d){DL=d;render()}}).catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
