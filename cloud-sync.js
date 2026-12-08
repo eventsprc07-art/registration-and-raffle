@@ -9,17 +9,18 @@
   const STATE_KEY = 'regraffle_v1';
   const META_KEY = 'regraffle_sync_meta_v1';
 
-  const SUPABASE_URL = 'https://svquyjpguhrmhzbgynsw.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_J6udCVSr_aA2_LYp5QcSGQ_hMFu_wMA';
+  const SUPABASE_URL = 'https://jirwgxqswmgzdwjuqnkl.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_VpiUA5atIrkhbrrq1lY8cg_nxrfXJmx';
   const SUPABASE_ROOM = 'eventsprc_reg_raffle';
   const API_SYNC_ENDPOINT = '/api/sync';
-  const SYNC_INTERVAL_MS = 15000;
+  const SYNC_INTERVAL_MS = 60000;
   const DEBOUNCE_MS = 500;
 
   let supabaseClient = null;
   let isSyncing = false;
   let pushTimer = null;
   let lastAppliedJson = '';
+  let lastServerUpdatedAt = '';
 
   function initSupabase() {
     try {
@@ -42,7 +43,7 @@
           table: 'party_sync',
           filter: `room=eq.${SUPABASE_ROOM}`
         }, () => {
-          pullFromClouds(true);
+          pullFromClouds(true, true);
         })
         .subscribe();
     } catch (e) {
@@ -92,7 +93,7 @@
       floatBadge.id = 'rrCloudBadge';
       floatBadge.style.cssText = 'position:fixed;bottom:12px;right:12px;padding:5px 12px;font-size:11.5px;font-weight:700;border-radius:99px;z-index:9999;transition:all 0.25s ease;box-shadow:0 3px 10px rgba(0,0,0,0.18);font-family:system-ui,-apple-system,sans-serif;cursor:pointer;';
       floatBadge.title = 'Click to sync with Cloud Database now';
-      floatBadge.addEventListener('click', () => pullFromClouds(false));
+      floatBadge.addEventListener('click', () => pullFromClouds(false, true));
       document.body.appendChild(floatBadge);
     }
     if (!floatBadge) return;
@@ -159,7 +160,10 @@
           data: payload,
           updated_at: nowIso
         });
-        if (!error) supaOk = true;
+        if (!error) {
+          supaOk = true;
+          lastServerUpdatedAt = nowIso;
+        }
         else console.warn('[RegRaffle] Supabase push error:', error);
       } catch (e) {
         console.warn('[RegRaffle] Supabase push exception:', e);
@@ -184,7 +188,7 @@
     return supaOk || apiOk;
   }
 
-  async function pullFromClouds(silent = true) {
+  async function pullFromClouds(silent = true, forceFull = false) {
     if (isSyncing) return false;
     isSyncing = true;
     if (!silent) setCloudStatus('syncing', 'Syncing...');
@@ -200,6 +204,19 @@
 
     if (supabaseClient) {
       try {
+        if (!forceFull && lastServerUpdatedAt) {
+          const { data: metaRows, error: metaErr } = await supabaseClient
+            .from('party_sync')
+            .select('updated_at')
+            .eq('room', SUPABASE_ROOM)
+            .limit(1);
+          if (!metaErr && metaRows && metaRows.length && metaRows[0].updated_at === lastServerUpdatedAt) {
+            setCloudStatus('online', 'Cloud Live');
+            isSyncing = false;
+            return true;
+          }
+        }
+
         const { data: rows, error } = await supabaseClient
           .from('party_sync')
           .select('data, updated_at')
@@ -208,12 +225,15 @@
 
         if (!error) {
           connected = true;
-          if (rows && rows.length && rows[0].data) {
-            const incoming = rows[0].data;
-            const incTime = Date.parse(rows[0].updated_at || incoming.lastUpdated || 0) || 0;
-            if (incoming.state && typeof incoming.state === 'object' && (!hasLocalSaved || incTime > latestTime)) {
-              latestTime = incTime;
-              latestPayload = incoming;
+          if (rows && rows.length) {
+            if (rows[0].updated_at) lastServerUpdatedAt = rows[0].updated_at;
+            if (rows[0].data) {
+              const incoming = rows[0].data;
+              const incTime = Date.parse(rows[0].updated_at || incoming.lastUpdated || 0) || 0;
+              if (incoming.state && typeof incoming.state === 'object' && (!hasLocalSaved || incTime > latestTime)) {
+                latestTime = incTime;
+                latestPayload = incoming;
+              }
             }
           }
         }
@@ -261,11 +281,16 @@
   window.rrCloudSync = {
     push: schedulePush,
     pushNow: pushToClouds,
-    pull: pullFromClouds
+    pull: (silent = false) => pullFromClouds(silent, true)
   };
 
   initSupabase();
   setupRealtimeListener();
-  setTimeout(() => pullFromClouds(true), 400);
-  setInterval(() => pullFromClouds(true), SYNC_INTERVAL_MS);
+  setTimeout(() => pullFromClouds(true, true), 400);
+  setInterval(() => {
+    if (!document.hidden) pullFromClouds(true, false);
+  }, SYNC_INTERVAL_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) pullFromClouds(true, false);
+  });
 })();
