@@ -91,7 +91,7 @@ nav button:nth-child(7)[aria-selected="true"]{border-color:var(--orange)}
 header.top::after{background:var(--bunting) repeat-x}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="cloud-sync.js"></script>
+<script defer src="cloud-sync.js?v=20261210"></script>
 </head>
 <body>
 <header class="top">
@@ -260,26 +260,28 @@ document.addEventListener('click',ev=>{
   const tb=ev.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;if(tab==='draw'&&!busy)wheel=null;render();window.scrollTo(0,0);return}
   const b=ev.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
-  if(a==='delReg'){const r=S.regs.find(x=>x.id===id);S.regs=S.regs.filter(x=>x.id!==id);S.pre.forEach(p=>{if(p.regId===id)p.checked=false});}
-  else if(a==='delPre')S.pre=S.pre.filter(x=>x.id!==id);
+  let changed=false;
+  if(a==='delReg'){S.regs=S.regs.filter(x=>x.id!==id);S.pre.forEach(p=>{if(p.regId===id){p.checked=false;delete p.regId}});changed=true}
+  else if(a==='delPre'){S.pre=S.pre.filter(x=>x.id!==id);changed=true}
   else if(a==='checkin'){const p=S.pre.find(x=>x.id===id);if(dupNick(p.nick)){toast('Nickname “'+p.nick+'” is already registered');return}
-    const r={id:uid(),nick:p.nick,team:p.team};S.regs.push(r);p.checked=true;p.regId=r.id;toast(p.nick+' checked in')}
+    const r={id:uid(),nick:p.nick,team:p.team};S.regs.push(r);p.checked=true;p.regId=r.id;toast(p.nick+' checked in');changed=true}
   else if(a==='editSet'){editSet=id}
   else if(a==='cancelSet'){editSet=null}
-  else if(a==='delSet'){S.sets=S.sets.filter(x=>x.id!==id);S.wins=S.wins.filter(w=>w.setId!==id);if(editSet===id)editSet=null}
-  else if(a==='delWin'){S.wins=S.wins.filter(x=>x.id!==id);last=null}
-  else if(a==='status'){S.status=b.dataset.v}
-  else if(a==='reset'){if(!confirm('Clear all guests, sets and winners?'))return;S.regs=[];S.pre=[];S.sets=[];S.wins=[];last=null}
+  else if(a==='delSet'){S.sets=S.sets.filter(x=>x.id!==id);S.wins=S.wins.filter(w=>w.setId!==id);if(editSet===id)editSet=null;changed=true}
+  else if(a==='delWin'){S.wins=S.wins.filter(x=>x.id!==id);last=null;changed=true}
+  else if(a==='status'){if(S.status!==b.dataset.v){S.status=b.dataset.v;changed=true}}
+  else if(a==='reset'){if(!confirm('Clear all guests, sets and winners?'))return;S.regs=[];S.pre=[];S.sets=[];S.wins=[];S._resetAt=Date.now();last=null;changed=true}
   else if(a==='addTeam'){const i=document.createElement('div');i.className='row';i.style.marginBottom='8px';i.innerHTML='<input name="team" maxlength="30" aria-label="Team name" placeholder="New team name">';$('#teamBox').appendChild(i);i.firstChild.focus();return}
   else if(a==='draw'){return doDraw()}
   else if(a==='dl'){return download()}
   else if(a==='pwOpen'){pwFor=id}
   else if(a==='pwCancel'){pwFor=null;if(tab==='mypw')tab=allowed()[0]||'reg'}
   else if(a==='mypw'){tab='mypw';pwFor=me}
-  else if(a==='pwReset'){const x=S.accounts.find(v=>v.id===id);if(x&&confirm('Remove the password of '+x.user+'?')){x.hash='';x.salt=''}}
-  else if(a==='acctDel'){const x=S.accounts.find(v=>v.id===id);if(x&&confirm('Remove the account '+x.user+'?'))S.accounts=S.accounts.filter(v=>v.id!==id)}
+  else if(a==='pwReset'){const x=S.accounts.find(v=>v.id===id);if(x&&confirm('Remove the password of '+x.user+'?')){x.hash='';x.salt='';changed=true}}
+  else if(a==='acctDel'){const x=S.accounts.find(v=>v.id===id);if(x&&confirm('Remove the account '+x.user+'?')){S.accounts=S.accounts.filter(v=>v.id!==id);changed=true}}
   else if(a==='signout'){me=null;pwFor=null;tab='reg';try{sessionStorage.removeItem('rr_me')}catch(e){}}
-  save();render();
+  if(changed)save();
+  render();
 });
 document.addEventListener('change',ev=>{
   if(ev.target.id==='drawSel'){drawSet=ev.target.value;wheel=null;render()}
@@ -435,6 +437,19 @@ async function download(){
   }
 }
 let pendingCloudRender=false;
+function isActivelyTyping(){
+  const activeEl=document.activeElement;
+  const viewEl=$('#view');
+  if(!activeEl||!viewEl||!viewEl.contains(activeEl))return false;
+  const tag=activeEl.tagName;
+  if(tag==='TEXTAREA')return true;
+  if(tag==='INPUT'){
+    const tp=(activeEl.type||'text').toLowerCase();
+    if(['checkbox','radio','button','submit','reset'].includes(tp))return false;
+    return activeEl.value.trim()!==''||['pre','set','event','acct','login','mypw'].includes(tab);
+  }
+  return false;
+}
 window.rrApplyCloud=function(payload){
   if(!payload||!payload.state||typeof payload.state!=='object')return;
   S=Object.assign(fresh(),payload.state);
@@ -442,13 +457,14 @@ window.rrApplyCloud=function(payload){
   if(!busy)wheel=null;
   const activeEl=document.activeElement;
   const viewEl=$('#view');
-  const isTyping=!!(activeEl&&viewEl&&viewEl.contains(activeEl)&&activeEl.matches('input, textarea, select'));
-  if(busy||isTyping){
+  const refocusRegNick=!!(tab==='reg'&&activeEl&&viewEl&&viewEl.contains(activeEl)&&activeEl.name==='nick'&&activeEl.value.trim()==='');
+  if(busy||isActivelyTyping()){
     pendingCloudRender=true;
     head();
   }else{
     pendingCloudRender=false;
     render();
+    if(refocusRegNick){const inp=$('input[name=nick]');if(inp)inp.focus();}
   }
 };
 const viewRoot=$('#view');
@@ -456,9 +472,7 @@ if(viewRoot){
   viewRoot.addEventListener('focusout',()=>{
     if(!pendingCloudRender||busy)return;
     setTimeout(()=>{
-      const activeEl=document.activeElement;
-      const stillTyping=!!(activeEl&&viewRoot.contains(activeEl)&&activeEl.matches('input, textarea, select'));
-      if(pendingCloudRender&&!busy&&!stillTyping){
+      if(pendingCloudRender&&!busy&&!isActivelyTyping()){
         pendingCloudRender=false;
         render();
       }
